@@ -264,7 +264,7 @@ def asset_clean_riot_api_player_rank(
         log_progress(context, current_step, tier, division, "Processing...")
 
         try:
-            object_key = riot_api_bucket.object_exists(
+            riot_api_bucket.object_exists(
                 table_name=RAW_TABLE_NAME,
                 object_name=day,
                 year=day.year,
@@ -274,7 +274,7 @@ def asset_clean_riot_api_player_rank(
                 division=division
             )
         except RecordNotFoundError:
-            log_progress(context, current_step, tier, division, f"Object does not exist: {object_key}")
+            log_progress(context, current_step, tier, division, f"Object does not exist for {day}")
             continue
         
         # Read file from S3 storage
