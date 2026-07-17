@@ -115,7 +115,7 @@ def build_publish_definitions(ds: Dataset):
     return _publish, job, _schedule
 
 
-asset_publish_esports, job_publish_esports, schedule_publish_esports = (
+asset_publish_esports_entities, job_publish_esports_entities, schedule_publish_esports_entities = (
     build_publish_definitions(ESPORTS_ENTITIES)
 )
 
