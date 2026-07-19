@@ -11,12 +11,12 @@ from ds_platform import *
 modules = [ds_leaguepedia, ds_hugging_face]
 jobs = [
     ds_leaguepedia.job_esports_phase_1,
-    ds_hugging_face.job_publish_esports,
+    ds_hugging_face.job_publish_esports_entities,
     ds_hugging_face.job_publish_esports_matches,
 ]
 schedules = [
     ds_leaguepedia.schedule_esports_phase_1,
-    ds_hugging_face.schedule_publish_esports,
+    ds_hugging_face.schedule_publish_esports_entities,
     ds_hugging_face.schedule_publish_esports_matches,
 ]
 resources = {
