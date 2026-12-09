@@ -100,15 +100,25 @@ jobs:
       # This sanity check catches definition errors BEFORE the broken image is pushed.
       # Load-time only: dg.EnvVar resolves lazily, so no real secrets are needed;
       # an ephemeral DAGSTER_HOME avoids requiring a Postgres instance.
+      # The code locations are the ones in the image's onprem.manifest label (see
+      # the Dockerfile), which is what the on-prem box runs: a bad label fails here.
       - name: Validate Dagster definitions
         run: |
+          manifest=$(docker image inspect --format '{{ index .Config.Labels "onprem.manifest" }}' \
+            "${{ env.IMAGE_REGISTRY }}:${{ env.IMAGE_TAG }}")
+          locations=$(jq -er 'select(.schema == "onprem.manifest/v1" and .kind == "dagster")
+            | .dagster.code_locations | if length > 0 then .[] else error("no code locations") end' <<< "$manifest")
+          validate=""
+          for m in $locations; do
+            [[ "$m" =~ ^[a-z][a-z0-9_.]*$ ]] || { echo "bad code location: $m"; exit 1; }
+            validate="$validate dagster definitions validate -m $m &&"
+          done
+          echo "Validating:" $locations
           docker run --rm --entrypoint sh \
             "${{ env.IMAGE_REGISTRY }}:${{ env.IMAGE_TAG }}" \
-            -c 'mkdir -p /tmp/dagster_validate && \
+            -c "mkdir -p /tmp/dagster_validate && \
                 export DAGSTER_HOME=/tmp/dagster_validate && \
-                dagster definitions validate -m orchestration.chatbot && \
-                dagster definitions validate -m orchestration.leaguepedia && \
-                dagster definitions validate -m orchestration.riot_api'
+                $validate true"
 
       # Only reached if validation passed. Image is already built and loaded
       # locally, so push the existing tags rather than rebuilding.
