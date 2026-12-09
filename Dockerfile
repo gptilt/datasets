@@ -70,6 +70,12 @@ ENV PYTHONPATH=/opt/dagster/app/src
 ENV DAGSTER_HOME=/opt/dagster/app
 
 LABEL org.opencontainers.image.source=${IMAGE_SOURCE}
+# What the on-prem box runs from this image (onprem.manifest/v1, read by the box's
+# agent): one gRPC code server per code location, with the runtime role's AWS
+# credentials. The agent also renders the webserver's and daemon's workspace from
+# this list, so adding a location means adding its module here. CI validates
+# every module listed before pushing.
+LABEL onprem.manifest='{"schema":"onprem.manifest/v1","kind":"dagster","dagster":{"code_locations":["orchestration.riot_api","orchestration.leaguepedia","orchestration.chatbot"],"aws_credentials":true}}'
 
 # ── cp (control-plane image) ───────────────────────────────────────────────────
 # No library/ or pipelines/, no src/ — only config + dagster core.
