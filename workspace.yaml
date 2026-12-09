@@ -5,8 +5,10 @@
 # (so common packages stay shared — no per-location images).
 # `host` must match the user-code container name in infra (Quadlet); each listens on 4000.
 #
-# Adding a location = adding a block here + a matching `dagster-user-code-<name>.container`
-# in the infra repo.
+# Being replaced: once the on-prem box runs datasets through its agent, the agent
+# renders the workspace from the image's onprem.manifest label (Dockerfile) and
+# this file is only for local use. Until then the box's webserver still loads it.
+# Adding a location = adding its module to that label (and a block here).
 load_from:
   - grpc_server:
       host: dagster-user-code-riot-api
